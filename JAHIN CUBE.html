@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAHIN CUBE</title>
+<meta name="claude:search" content="JAHIN CUBE is a Rubik's cube solver and 3D simulator. Enter a cube by hand or from photos, get a verified solution with step-by-step playback, or practise scrambles with a timer. Also called a Rubik's cube solver or cube simulator.">
+<meta name="application-name" content="JAHIN CUBE">
+<meta name="author" content="Ekramul Kabir Jahin">
+<meta name="copyright" content="© 2026 JAHIN ARTS STUDIO & IT CENTRE. All Rights Reserved.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5F7;--surface:#FFFFFF;--elev:#EBEEF2;--text:#0F1524;--muted:#5C667A;--line:#D9DEE6;--accent:#3F6FE0;--accent-ink:#FFFFFF;--ok:#1E8A5A;--warn:#9A6209;--err:#B42E24;--r:10px;--s:34px;color-scheme:light}
+[data-theme=dark]{--bg:#0B1020;--surface:#121A2B;--elev:#1B263B;--text:#F5F7FB;--muted:#9AA8BD;--line:#26334D;--accent:#5B8CFF;--accent-ink:#0B1020;--ok:#3CC08A;--warn:#E7B04C;--err:#FF7B70;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.06em;font-size:13px;padding:0 10px}
+.mark{width:18px;height:18px;border-radius:4px;border:2px solid var(--accent);position:relative}
+.mark::after{content:"";position:absolute;inset:3px;background:var(--accent);border-radius:1px;opacity:.85}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav a{display:block;padding:7px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+#nav a:hover{color:var(--text);background:var(--elev)}
+#nav a[aria-current=page]{color:var(--text);background:var(--elev);box-shadow:inset 2px 0 0 var(--accent)}
+.side-foot{margin-top:auto;font-size:11.5px;color:var(--muted);padding:0 10px}
+.main{padding:34px 44px 24px;min-width:0;max-width:1100px;width:100%}
+h1{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px;line-height:1.3}
+h2{font-size:14px;font-weight:600;margin:0 0 10px}
+.lede{color:var(--muted);margin:0 0 24px;max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;line-height:1.2}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:13px}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.status{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;background:var(--elev);margin-bottom:14px}
+.status .dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--muted)}
+.status.ok .dot{background:var(--ok)} .status.bad .dot{background:var(--err)}
+.stat .v{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.stat .k{font-size:12px;color:var(--muted)}
+/* Cube net */
+.net{display:grid;grid-template-columns:repeat(4,auto);gap:8px;justify-content:start;margin:6px 0 16px}
+.face{display:grid;grid-template-columns:repeat(3,var(--s));gap:3px}
+.sticker{width:var(--s);height:var(--s);border-radius:6px;border:1px solid rgba(0,0,0,.28);padding:0;cursor:pointer}
+.sticker:disabled{cursor:default;opacity:1}
+.sticker.center{box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.palette{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.swatch{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:13px}
+.swatch i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.25);display:block}
+.swatch[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.bar{height:6px;background:var(--elev);border-radius:3px;overflow:hidden;flex:1}
+.bar b{display:block;height:100%;background:var(--accent)}
+.count{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:13px;margin-bottom:6px}
+.count.off .bar b{background:var(--err)}
+/* 3D view */
+.view3d{position:relative;height:340px;border-radius:var(--r);background:var(--elev);overflow:hidden;border:1px solid var(--line)}
+.view3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.view3d .tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.empty{padding:28px;color:var(--muted);text-align:center}
+.moves{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.moves .btn{padding:8px 0;text-align:center}
+.seq{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;min-height:28px}
+.chip{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:3px 7px;border-radius:6px;background:var(--elev);border:1px solid transparent;cursor:pointer;color:var(--text)}
+.chip[aria-current=true]{border-color:var(--accent)}
+.chip.done{color:var(--muted)}
+.timer{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+input[type=text],textarea,select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type=color]{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface)}
+.cap{display:grid;grid-template-columns:repeat(3,22px);gap:2px;margin-top:8px}
+.cap button{width:22px;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.25);padding:0;cursor:pointer}
+.cap button.lo{outline:2px solid var(--warn);outline-offset:0}
+.cam{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:4/3;border:1px solid var(--line)}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.guide{position:absolute;left:50%;top:50%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:2px solid rgba(255,255,255,.9);pointer-events:none}
+.guide span{border:1px solid rgba(255,255,255,.45)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:100;transition:opacity .4s;cursor:pointer}
+.splash.out{opacity:0;pointer-events:none}
+.splash .word{font-size:26px;font-weight:600;letter-spacing:.32em}
+.splash .by{font-size:12px;color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin:40px 0 0;padding:16px 0 0;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr}
+ .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;gap:12px}
+ #nav{flex-direction:row;gap:2px}
+ #nav a{white-space:nowrap;padding:8px 10px}
+ .side-foot{display:none}
+ .main{padding:20px 16px 16px}
+ .split,.grid2{grid-template-columns:1fr}
+ .net{--s:26px}
+ .view3d{height:300px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="word">JAHIN CUBE</div>
+  <div class="by">Designed &amp; Developed by EKRAMUL KABIR JAHIN</div>
+</div>
+<div class="app">
+  <aside class="side" aria-label="Application">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>JAHIN CUBE</div>
+    <nav id="nav" aria-label="Main"></nav>
+    <div class="side-foot">Designed &amp; Developed by EKRAMUL KABIR JAHIN</div>
+  </aside>
+  <div>
+    <main class="main" id="main" tabindex="-1"></main>
+    <div class="main" style="padding-top:0">
+      <footer class="foot">
+        <span>Designed &amp; Developed by EKRAMUL KABIR JAHIN</span>
+        <span>© 2026 JAHIN ARTS STUDIO &amp; IT CENTRE. All Rights Reserved.</span>
+      </footer>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* JAHIN CUBE - cube engine: facelet model, cubie model, validation and a
+ * two-phase (Kociemba-style) solver. Pure JavaScript, no DOM access.
+ *
+ * Conventions
+ *  - Facelet index i = face*9 + row*3 + col, faces in order U R F D L B.
+ *  - A colour value is the face it belongs to (0..5), so a solved cube has
+ *    facelet i coloured FACE_OF[i]. The standard scheme is White U, Red R,
+ *    Green F, Yellow D, Orange L, Blue B.
+ *  - Moves are numbered 0..17: face*3 + k, with k 0 = clockwise quarter turn,
+ *    1 = half turn, 2 = counter-clockwise quarter turn.
+ */
+(function (global) {
+  'use strict';
+
+  var FACES = ['U', 'R', 'F', 'D', 'L', 'B'];
+  var NORMALS = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], [-1, 0, 0], [0, 0, -1]];
+
+  function key(p, f) { return p[0] + ',' + p[1] + ',' + p[2] + '|' + f; }
+
+  // Grid position of a sticker on face f at cubie position p (display net).
+  function gridOf(f, p) {
+    var x = p[0], y = p[1], z = p[2];
+    switch (f) {
+      case 0: return [z + 1, x + 1];   // U: top row is the back
+      case 3: return [1 - z, x + 1];   // D: top row is the front
+      case 2: return [1 - y, x + 1];   // F
+      case 5: return [1 - y, 1 - x];   // B
+      case 1: return [1 - y, 1 - z];   // R: left column is the front
+      default: return [1 - y, z + 1];  // L: left column is the back
+    }
+  }
+
+  var POS = new Array(54), FACE_OF = new Array(54), IDX = new Map();
+  for (var x = -1; x <= 1; x++) for (var y = -1; y <= 1; y++) for (var z = -1; z <= 1; z++) {
+    var p = [x, y, z];
+    for (var f = 0; f < 6; f++) {
+      var n = NORMALS[f];
+      if (x * n[0] + y * n[1] + z * n[2] !== 1) continue;
+      var rc = gridOf(f, p);
+      var i = f * 9 + rc[0] * 3 + rc[1];
+      POS[i] = p; FACE_OF[i] = f; IDX.set(key(p, f), i);
+    }
+  }
+
+  function faceFor(axis, sign) {
+    for (var f = 0; f < 6; f++) if (NORMALS[f][axis] === sign) return f;
+    return -1;
+  }
+  function faceletAt(p, axis) { return IDX.get(key(p, faceFor(axis, p[axis]))); }
+
+  // Rotate vector v about +axis by q quarter turns (right-hand rule).
+  function rot(v, axis, q) {
+    var a = v[0], b = v[1], c = v[2];
+    for (var i = 0; i < (q % 4); i++) {
+      if (axis === 0) { var nb = -c; c = b; b = nb; }
+      else if (axis === 1) { var na = c; c = -a; a = na; }
+      else { var na2 = -b; b = a; a = na2; }
+    }
+    return [a, b, c];
+  }
+
+  // Destination array for a clockwise quarter turn of face f.
+  function quarterDst(f) {
+    var n = NORMALS[f];
+    var axis = n.findIndex(function (v) { return v !== 0; });
+    var s = n[axis];
+    var q = s === 1 ? 3 : 1;   // clockwise seen from outside the face
+    var dst = new Array(54);
+    for (var i = 0; i < 54; i++) {
+      var p = POS[i], g = FACE_OF[i];
+      if (p[axis] !== s) { dst[i] = i; continue; }
+      var np = rot(p, axis, q), ng = rot(NORMALS[g], axis, q);
+      var nf = faceFor(ng.findIndex(function (v) { return v !== 0; }), ng[ng.findIndex(function (v) { return v !== 0; })]);
+      dst[i] = IDX.get(key(np, nf));
+    }
+    return dst;
+  }
+  function compose(d1, d2) { var out = new Array(54); for (var i = 0; i < 54; i++) out[i] = d2[d1[i]]; return out; }
+
+  var MOVE_DST = [];
+  for (var fc = 0; fc < 6; fc++) {
+    var qd = quarterDst(fc), hd = compose(qd, qd);
+    MOVE_DST.push(qd, hd, compose(hd, qd));
+  }
+  var MOVE_NAMES = [];
+  for (var fn = 0; fn < 6; fn++) MOVE_NAMES.push(FACES[fn], FACES[fn] + '2', FACES[fn] + "'");
+  var NAME_TO_MOVE = {};
+  MOVE_NAMES.forEach(function (nm, id) { NAME_TO_MOVE[nm] = id; });
+
+  function solvedColors() { return FACE_OF.slice(); }
+  function applyMove(colors, m) {
+    var dst = MOVE_DST[m], out = new Array(54);
+    for (var i = 0; i < 54; i++) out[dst[i]] = colors[i];
+    return out;
+  }
+  function applySeq(colors, ms) { var c = colors; for (var i = 0; i < ms.length; i++) c = applyMove(c, ms[i]); return c; }
+  function isSolvedColors(c) { for (var i = 0; i < 54; i++) if (c[i] !== FACE_OF[i]) return false; return true; }
+
+  function parseSeq(text) {
+    var toks = String(text || '').trim().split(/\s+/).filter(Boolean), out = [];
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i].replace(/’/g, "'").replace(/`/g, "'");
+      if (!(t in NAME_TO_MOVE)) return { ok: false, token: toks[i] };
+      out.push(NAME_TO_MOVE[t]);
+    }
+    return { ok: true, moves: out };
+  }
+  function seqNames(ms) { return ms.map(function (m) { return MOVE_NAMES[m]; }); }
+
+  function randomScramble(n) {
+    var out = [], last = -1;
+    while (out.length < n) {
+      var m = Math.floor(Math.random() * 18), f = (m / 3) | 0;
+      if (last >= 0 && f % 3 === last % 3 && f <= last) continue;
+      out.push(m); last = f;
+    }
+    return out;
+  }
+
+  // ---- Cubie model -------------------------------------------------------
+  var CORNERS = [], EDGES = [];
+  for (var cx = -1; cx <= 1; cx += 2) for (var cy = -1; cy <= 1; cy += 2) for (var cz = -1; cz <= 1; cz += 2) CORNERS.push([cx, cy, cz]);
+  // Edges: ids 0..7 are the U/D-layer edges, ids 8..11 the E-slice edges.
+  for (var ex = -1; ex <= 1; ex += 2) for (var ey = -1; ey <= 1; ey += 2) for (var ez = 0; ez <= 0; ez++) EDGES.push([ex, ey, 0]);
+  for (var ey2 = -1; ey2 <= 1; ey2 += 2) for (var ez2 = -1; ez2 <= 1; ez2 += 2) EDGES.push([0, ey2, ez2]);
+  for (var ex3 = -1; ex3 <= 1; ex3 += 2) for (var ez3 = -1; ez3 <= 1; ez3 += 2) EDGES.push([ex3, 0, ez3]);
+
+  // Cyclic reading order of a corner's three axes; det of its normals is +1.
+  function ordOf(p) { return p[0] * p[1] * p[2] > 0 ? [0, 1, 2] : [0, 2, 1]; }
+
+  var CORNER_REF = [], CORNER_KEY = new Map();
+  CORNERS.forEach(function (P, k) {
+    var o = ordOf(P), cols = o.map(function (a) { return FACE_OF[faceletAt(P, a)]; });
+    CORNER_REF.push(cols);
+    CORNER_KEY.set(cols.slice().sort().join(''), k);
+  });
+  var EDGE_KEY = new Map(), EDGE_PRIMARY = [];
+  EDGES.forEach(function (P, k) {
+    var axes = [0, 1, 2].filter(function (a) { return P[a] !== 0; });
+    var cols = axes.map(function (a) { return FACE_OF[faceletAt(P, a)]; });
+    EDGE_KEY.set(cols.slice().sort().join(''), k);
+    var pc = cols.find(function (c) { return c === 0 || c === 3; });
+    if (pc === undefined) pc = cols.find(function (c) { return c === 2 || c === 5; });
+    EDGE_PRIMARY.push(pc);
+  });
+
+  function permParity(arr) {
+    var inv = 0;
+    for (var i = 0; i < arr.length; i++) for (var j = i + 1; j < arr.length; j++) if (arr[j] < arr[i]) inv++;
+    return inv & 1;
+  }
+
+  // Read a colour state into cubie coordinates. Returns {ok,...} or {ok:false,code,message}.
+  function analyze(c) {
+    var counts = [0, 0, 0, 0, 0, 0], i;
+    for (i = 0; i < 54; i++) counts[c[i]]++;
+    for (i = 0; i < 6; i++) if (counts[i] !== 9) return bad('counts', 'Each colour must appear exactly nine times.');
+    for (i = 0; i < 6; i++) if (c[i * 9 + 4] !== i) return bad('centres', 'Centre stickers are fixed. Each face centre must show its own colour.');
+
+    var cp = [], co = [], ep = [], eo = [], seen = {};
+    for (i = 0; i < 8; i++) {
+      var P = CORNERS[i], o = ordOf(P);
+      var cols = o.map(function (a) { return c[faceletAt(P, a)]; });
+      var k = CORNER_KEY.get(cols.slice().sort().join(''));
+      if (k === undefined || seen['c' + k]) return bad('pieces', 'A corner combines colours that no real cube has, or a corner appears twice.');
+      seen['c' + k] = 1;
+      var ref = CORNER_REF[k], okShift = false;
+      for (var s = 0; s < 3 && !okShift; s++) {
+        okShift = cols.every(function (v, j) { return v === ref[(j + 3 - s) % 3]; });
+      }
+      if (!okShift) return bad('chirality', 'A corner has its stickers in a mirrored order, which no real cube can have.');
+      var jUD = cols.findIndex(function (v) { return v === 0 || v === 3; });
+      var slotY = o.indexOf(1);
+      cp.push(k); co.push(((jUD - slotY) % 3 + 3) % 3);
+    }
+    for (i = 0; i < 12; i++) {
+      var Pe = EDGES[i];
+      var axes = [0, 1, 2].filter(function (a) { return Pe[a] !== 0; });
+      var ecols = axes.map(function (a) { return c[faceletAt(Pe, a)]; });
+      var ke = EDGE_KEY.get(ecols.slice().sort().join(''));
+      if (ke === undefined || seen['e' + ke]) return bad('pieces', 'An edge combines colours that no real cube has, or an edge appears twice.');
+      seen['e' + ke] = 1;
+      var pa = Pe[1] !== 0 ? 1 : 2;
+      ep.push(ke); eo.push(c[faceletAt(Pe, pa)] === EDGE_PRIMARY[ke] ? 0 : 1);
+    }
+    var sumCo = co.reduce(function (a, b) { return a + b; }, 0);
+    if (sumCo % 3 !== 0) return bad('twist', 'One corner is twisted. Re-check the corner stickers.');
+    var sumEo = eo.reduce(function (a, b) { return a + b; }, 0);
+    if (sumEo % 2 !== 0) return bad('flip', 'One edge is flipped. Re-check the edge stickers.');
+    if (permParity(cp) !== permParity(ep)) return bad('parity', 'Two pieces are swapped in a way no real cube can produce.');
+    return { ok: true, cp: cp, co: co, ep: ep, eo: eo };
+  }
+  function bad(code, message) { return { ok: false, code: code, message: message }; }
+
+  function cubieOfColors(c) { return analyze(c); }
+
+  // Cubie transform of each move, measured from the solved cube.
+  var MOVE_CUBIE = [];
+  for (var mm = 0; mm < 18; mm++) {
+    var an = analyze(applyMove(solvedColors(), mm));
+    MOVE_CUBIE.push(an);
+  }
+  var ID8 = function () { return [0, 1, 2, 3, 4, 5, 6, 7]; };
+  var ID12 = function () { return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; };
+  var ZEROS8 = function () { return [0, 0, 0, 0, 0, 0, 0, 0]; };
+  var ZEROS12 = function () { return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; };
+
+  function applyCubie(s, m) {
+    var M = MOVE_CUBIE[m], cp = [], co = [], ep = [], eo = [], i;
+    for (i = 0; i < 8; i++) { cp.push(s.cp[M.cp[i]]); co.push((s.co[M.cp[i]] + M.co[i]) % 3); }
+    for (i = 0; i < 12; i++) { ep.push(s.ep[M.ep[i]]); eo.push((s.eo[M.ep[i]] + M.eo[i]) % 2); }
+    return { cp: cp, co: co, ep: ep, eo: eo };
+  }
+
+  // ---- Coordinates -------------------------------------------------------
+  function permIndex(arr) {
+    var n = arr.length, idx = 0;
+    for (var i = 0; i < n; i++) {
+      var c = 0;
+      for (var j = i + 1; j < n; j++) if (arr[j] < arr[i]) c++;
+      idx = idx * (n - i) + c;
+    }
+    return idx;
+  }
+  function permFromIndex(idx, n) {
+    var digits = new Array(n), x = idx, i;
+    for (i = n - 1; i >= 0; i--) { var b = n - i; digits[i] = x % b; x = Math.floor(x / b); }
+    var avail = [], perm = [];
+    for (i = 0; i < n; i++) avail.push(i);
+    for (i = 0; i < n; i++) perm.push(avail.splice(digits[i], 1)[0]);
+    return perm;
+  }
+  function twistIdx(co) { var t = 0; for (var i = 6; i >= 0; i--) t = t * 3 + co[i]; return t; }
+  function decodeTwist(t) {
+    var co = [], s = 0;
+    for (var i = 0; i < 7; i++) { co.push(t % 3); s += t % 3; t = Math.floor(t / 3); }
+    co.push((3 - (s % 3)) % 3);
+    return co;
+  }
+  function flipIdx(eo) { var f = 0; for (var i = 10; i >= 0; i--) f = f * 2 + eo[i]; return f; }
+  function decodeFlip(f) {
+    var eo = [], s = 0;
+    for (var i = 0; i < 11; i++) { eo.push(f % 2); s += f % 2; f = Math.floor(f / 2); }
+    eo.push(s % 2);
+    return eo;
+  }
+  var SLICE_OF_MASK = new Int16Array(4096).fill(-1), SLICE_MASK = [];
+  (function () {
+    for (var mask = 0; mask < 4096; mask++) {
+      var bits = 0;
+      for (var b = 0; b < 12; b++) if (mask & (1 << b)) bits++;
+      if (bits === 4) { SLICE_OF_MASK[mask] = SLICE_MASK.length; SLICE_MASK.push(mask); }
+    }
+  })();
+  function sliceIdxOf(ep) {
+    var mask = 0;
+    for (var pos = 0; pos < 12; pos++) if (ep[pos] >= 8) mask |= (1 << pos);
+    return SLICE_OF_MASK[mask];
+  }
+  function decodeSlice(s) {
+    var mask = SLICE_MASK[s], ep = [], a = 8, b = 0;
+    for (var pos = 0; pos < 12; pos++) ep.push((mask & (1 << pos)) ? a++ : b++);
+    return ep;
+  }
+  var SG = SLICE_OF_MASK[0xF00];     // slice coordinate of the solved cube
+
+  // ---- Tables (built lazily) -------------------------------------------
+  var T = null;
+  var P2 = [0, 1, 2, 9, 10, 11, 4, 7, 13, 16];   // phase-2 move set <U,D,R2,L2,F2,B2>
+
+  function bfsJoint(nA, nB, TA, TB, count, start) {
+    var tab = new Uint8Array(nA * nB).fill(255), q = new Int32Array(nA * nB), head = 0, tail = 0;
+    tab[start] = 0; q[tail++] = start;
+    while (head < tail) {
+      var cur = q[head++], a = (cur / nB) | 0, b = cur - a * nB, d = tab[cur] + 1;
+      for (var m = 0; m < count; m++) {
+        var ni = TA[m][a] * nB + TB[m][b];
+        if (tab[ni] === 255) { tab[ni] = d; q[tail++] = ni; }
+      }
+    }
+    return tab;
+  }
+
+  function buildTables() {
+    var all18 = [], TW = [], FL = [], SL = [], m, i;
+    for (m = 0; m < 18; m++) { TW.push(new Uint16Array(2187)); FL.push(new Uint16Array(2048)); SL.push(new Uint16Array(495)); }
+    for (i = 0; i < 2187; i++) {
+      var st = { cp: ID8(), co: decodeTwist(i), ep: ID12(), eo: ZEROS12() };
+      for (m = 0; m < 18; m++) TW[m][i] = twistIdx(applyCubie(st, m).co);
+    }
+    for (i = 0; i < 2048; i++) {
+      var sf = { cp: ID8(), co: ZEROS8(), ep: ID12(), eo: decodeFlip(i) };
+      for (m = 0; m < 18; m++) FL[m][i] = flipIdx(applyCubie(sf, m).eo);
+    }
+    for (i = 0; i < 495; i++) {
+      var ss = { cp: ID8(), co: ZEROS8(), ep: decodeSlice(i), eo: ZEROS12() };
+      for (m = 0; m < 18; m++) SL[m][i] = sliceIdxOf(applyCubie(ss, m).ep);
+    }
+    var all = []; for (m = 0; m < 18; m++) all.push(m);
+    var PT = bfsJoint(2187, 495, TW, SL, 18, 0 * 495 + SG);
+    var PF = bfsJoint(2048, 495, FL, SL, 18, 0 * 495 + SG);
+
+    // Phase 2 tables, indexed by local move k (global move P2[k]).
+    var CPT = [], EPT = [], SPT = [];
+    for (var k = 0; k < 10; k++) {
+      var gm = P2[k], cpt = new Uint16Array(40320), ept = new Uint16Array(40320), spt = new Uint8Array(24);
+      for (i = 0; i < 40320; i++) {
+        var pc = permFromIndex(i, 8);
+        cpt[i] = permIndex(applyCubie({ cp: pc, co: ZEROS8(), ep: ID12(), eo: ZEROS12() }, gm).cp);
+        var pe = permFromIndex(i, 8).concat([8, 9, 10, 11]);
+        ept[i] = permIndex(applyCubie({ cp: ID8(), co: ZEROS8(), ep: pe, eo: ZEROS12() }, gm).ep.slice(0, 8));
+      }
+      for (i = 0; i < 24; i++) {
+        var ps = permFromIndex(i, 4).map(function (v) { return v + 8; });
+        var ep2 = [0, 1, 2, 3, 4, 5, 6, 7].concat(ps);
+        spt[i] = permIndex(applyCubie({ cp: ID8(), co: ZEROS8(), ep: ep2, eo: ZEROS12() }, gm).ep.slice(8).map(function (v) { return v - 8; }));
+      }
+      CPT.push(cpt); EPT.push(ept); SPT.push(spt);
+    }
+    var PCP = bfsJoint(40320, 24, CPT, SPT, 10, 0);
+    var PEP = bfsJoint(40320, 24, EPT, SPT, 10, 0);
+    T = { TW: TW, FL: FL, SL: SL, PT: PT, PF: PF, CPT: CPT, EPT: EPT, SPT: SPT, PCP: PCP, PEP: PEP };
+  }
+
+  // ---- Solver ------------------------------------------------------------
+  var MAX_TOTAL = 30, MAX_P1 = 12, TIME_LIMIT_MS = 20000;
+
+  function solve(colors, opts) {
+    opts = opts || {};
+    var t0 = Date.now(), limitMs = opts.timeLimitMs || TIME_LIMIT_MS;
+    var an = analyze(colors);
+    if (!an.ok) return { ok: false, code: an.code, error: an.message };
+    if (isSolvedColors(colors)) return { ok: true, moves: [], names: [], verified: true, ms: 0 };
+    if (!T) buildTables();
+
+    var start = { cp: an.cp, co: an.co, ep: an.ep, eo: an.eo };
+    var deadline = t0 + limitMs, aborted = false, found = null;
+
+    function p2search(cpI, epI, spI, rem, lastF, path2) {
+      if (rem === 0) return cpI === 0 && epI === 0 && spI === 0;
+      var h = Math.max(T.PCP[cpI * 24 + spI], T.PEP[epI * 24 + spI]);
+      if (h > rem) return false;
+      for (var k = 0; k < 10; k++) {
+        var m = P2[k], fm = (m / 3) | 0;
+        if (lastF >= 0 && fm % 3 === lastF % 3 && fm <= lastF) continue;
+        path2.push(m);
+        if (p2search(T.CPT[k][cpI], T.EPT[k][epI], T.SPT[k][spI], rem - 1, fm, path2)) return true;
+        path2.pop();
+      }
+      return false;
+    }
+
+    function phase2(st, path1, limit) {
+      var cpI = permIndex(st.cp), epI = permIndex(st.ep.slice(0, 8)), spI = permIndex(st.ep.slice(8).map(function (v) { return v - 8; }));
+      var h = Math.max(T.PCP[cpI * 24 + spI], T.PEP[epI * 24 + spI]);
+      for (var L = h; L <= limit; L++) {
+        var path2 = [];
+        if (Date.now() > deadline) { aborted = true; return null; }
+        if (p2search(cpI, epI, spI, L, -1, path2)) return path2;
+      }
+      return null;
+    }
+
+    function p1search(t, f, s, rem, lastF, path1, st) {
+      if (found || aborted) return;
+      if (Date.now() > deadline) { aborted = true; return; }
+      if (rem === 0) {
+        if (t === 0 && f === 0 && s === SG) {
+          var p2 = phase2(st, path1, MAX_TOTAL - path1.length);
+          if (p2) found = path1.concat(p2);
+        }
+        return;
+      }
+      var h = Math.max(T.PT[t * 495 + s], T.PF[f * 495 + s]);
+      if (h > rem) return;
+      for (var m = 0; m < 18; m++) {
+        var fm = (m / 3) | 0;
+        if (lastF >= 0 && fm % 3 === lastF % 3 && fm <= lastF) continue;
+        path1.push(m);
+        p1search(T.TW[m][t], T.FL[m][f], T.SL[m][s], rem - 1, fm, path1, found || aborted ? st : applyCubie(st, m));
+        path1.pop();
+        if (found || aborted) return;
+      }
+    }
+
+    var t1 = twistIdx(an.co), f1 = flipIdx(an.eo), s1 = sliceIdxOf(an.ep);
+    for (var d1 = 0; d1 <= MAX_P1 && !found && !aborted; d1++) {
+      p1search(t1, f1, s1, d1, -1, [], start);
+    }
+    var ms = Date.now() - t0;
+    if (!found) {
+      return aborted
+        ? { ok: false, code: 'timeout', error: 'The search ran out of time. Try again or check the cube entry.', ms: ms }
+        : { ok: false, code: 'nosolution', error: 'No solution was found within the search limit.', ms: ms };
+    }
+    // Verify on the original facelet state before reporting success.
+    var check = applySeq(colors, found);
+    if (!isSolvedColors(check)) return { ok: false, code: 'verify', error: 'Solution failed verification and was discarded.', ms: ms };
+    return { ok: true, moves: found, names: seqNames(found), verified: true, ms: ms, length: found.length };
+  }
+
+  global.JahinEngine = {
+    FACES: FACES, NORMALS: NORMALS, POS: POS, FACE_OF: FACE_OF, MOVE_NAMES: MOVE_NAMES,
+    solvedColors: solvedColors, applyMove: applyMove, applySeq: applySeq, isSolvedColors: isSolvedColors,
+    parseSeq: parseSeq, seqNames: seqNames, randomScramble: randomScramble,
+    analyze: analyze, solve: solve, buildTables: buildTables, faceletIndex: function (p, f) { return IDX.get(key(p, f)); }, applyCubie: applyCubie, cubieOfColors: cubieOfColors
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+if (typeof module !== 'undefined') module.exports = globalThis.JahinEngine;
+
+</script>
+<script>
+(function () {
+'use strict';
+var E = window.JahinEngine;
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var COLORS = ['#F5F5F2', '#C8373B', '#2E9E5B', '#F2C94C', '#EB7A34', '#2F6FD0'];
+var COLOR_NAMES = ['White', 'Red', 'Green', 'Yellow', 'Orange', 'Blue'];
+var FACE_NAMES = ['Up', 'Right', 'Front', 'Down', 'Left', 'Back'];
+var FACE_LETTERS = ['U', 'R', 'F', 'D', 'L', 'B'];
+var ROUTES = [
+  ['home', 'Home'], ['solve', 'Solve Cube'], ['scan', 'Camera Scan'], ['input', 'Manual Input'],
+  ['sim', '3D Simulator'], ['learn', 'Learn'], ['algorithms', 'Algorithms'], ['history', 'History'],
+  ['settings', 'Settings'], ['about', 'About JAHIN CUBE']
+];
+var ALGS = [
+  { name: 'Sexy move', alg: "R U R' U'", use: 'A basic building block. Repeating it cycles corners and edges.' },
+  { name: 'Sledgehammer', alg: "R' F R F'", use: 'Pairs with the sexy move in many corner and edge sequences.' },
+  { name: 'Sune', alg: 'R U R\' U R U2 R\'', use: 'A common OLL algorithm for orienting last-layer corners.' },
+  { name: 'Anti-Sune', alg: "R U2 R' U' R U' R'", use: 'The mirror of Sune, used for a different OLL case.' },
+  { name: 'T-perm', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", use: 'A PLL algorithm that swaps two corners and two edges.' },
+  { name: 'Y-perm', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", use: 'A PLL algorithm that swaps two diagonal corners and two edges.' }
+];
+
+/* ---------- storage and settings ---------- */
+var store = {
+  get: function (k, d) { try { var v = localStorage.getItem('jahin.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('jahin.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+var settings = Object.assign({ theme: 'system', accent: '', background: '', reduceMotion: false }, store.get('settings', {}));
+function validCube(c) {
+  return Array.isArray(c) && c.length === 54 && c.every(function (v) { return Number.isInteger(v) && v >= 0 && v <= 5; }) ? c : E.solvedColors();
+}
+var cube = validCube(store.get('cube', null));
+var undoStack = [], redoStack = [];
+var times = store.get('times', []), solutions = store.get('solutions', []);
+function reduceMotion() { return settings.reduceMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function saveSettings() { store.set('settings', settings); applySettings(); }
+function applySettings() {
+  var root = document.documentElement, theme = settings.theme;
+  if (theme === 'system') theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  root.dataset.theme = theme;
+  if (settings.accent) root.style.setProperty('--accent', settings.accent); else root.style.removeProperty('--accent');
+  if (settings.background) root.style.setProperty('--bg', settings.background); else root.style.removeProperty('--bg');
+}
+
+/* ---------- cube state with undo for manual edits ---------- */
+function setCube(next, silent) {
+  if (!silent) { undoStack.push(cube.slice()); if (undoStack.length > 200) undoStack.shift(); redoStack.length = 0; }
+  cube = next.slice();
+  store.set('cube', cube);
+}
+function undoEdit() { if (!undoStack.length) return; redoStack.push(cube.slice()); cube = undoStack.pop(); store.set('cube', cube); render(); }
+function redoEdit() { if (!redoStack.length) return; undoStack.push(cube.slice()); cube = redoStack.pop(); store.set('cube', cube); render(); }
+
+function toast(msg) {
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function fmtTime(ms) {
+  var m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000), c = Math.floor((ms % 1000) / 10);
+  return (m ? m + ':' + pad(s) : String(s)) + '.' + pad(c);
+}
+
+/* ---------- 3D viewer (Three.js, shared by all views) ---------- */
+var Viewer = (function () {
+  var renderer = null, scene, camera, controls, host = null, cubeGroup, cubies = [], MAT, BODY_MAT, BODY_GEO, STICK_GEO;
+  function resetCamera() {
+    if (!camera) return;
+    camera.position.set(4.6, 3.4, 5.8); camera.lookAt(0, 0, 0);
+    if (controls) { controls.target.set(0, 0, 0); controls.update(); }
+  }
+  function resize() {
+    if (!host || !renderer) return;
+    var w = host.clientWidth || 300, h = host.clientHeight || 300;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  function init() {
+    if (renderer) return true;
+    if (!window.THREE || !THREE.OrbitControls) return false;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return false; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    var key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(4, 6, 5); scene.add(key);
+    cubeGroup = new THREE.Group(); scene.add(cubeGroup);
+    MAT = COLORS.map(function (c) { return new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, metalness: 0 }); });
+    BODY_MAT = new THREE.MeshStandardMaterial({ color: 0x15181F, roughness: 0.55 });
+    BODY_GEO = new THREE.BoxGeometry(0.94, 0.94, 0.94);
+    STICK_GEO = new THREE.PlaneGeometry(0.76, 0.76);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 5; controls.maxDistance = 13;
+    resetCamera();
+    window.addEventListener('resize', resize);
+    (function loop() {
+      requestAnimationFrame(loop);
+      if (host && host.isConnected) { controls.update(); renderer.render(scene, camera); }
+    })();
+    return true;
+  }
+  function orient(mesh, n) {
+    if (n[0] === 1) mesh.rotation.y = Math.PI / 2;
+    else if (n[0] === -1) mesh.rotation.y = -Math.PI / 2;
+    else if (n[1] === 1) mesh.rotation.x = -Math.PI / 2;
+    else if (n[1] === -1) mesh.rotation.x = Math.PI / 2;
+    else if (n[2] === -1) mesh.rotation.y = Math.PI;
+  }
+  function setState(colors) {
+    if (!renderer) return;
+    while (cubeGroup.children.length) cubeGroup.remove(cubeGroup.children[0]);
+    cubies = [];
+    for (var x = -1; x <= 1; x++) for (var y = -1; y <= 1; y++) for (var z = -1; z <= 1; z++) {
+      if (!x && !y && !z) continue;
+      var p = [x, y, z], g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.add(new THREE.Mesh(BODY_GEO, BODY_MAT));
+      for (var f = 0; f < 6; f++) {
+        var n = E.NORMALS[f];
+        if (x * n[0] + y * n[1] + z * n[2] !== 1) continue;
+        var st = new THREE.Mesh(STICK_GEO, MAT[colors[E.faceletIndex(p, f)]]);
+        st.position.set(n[0] * 0.476, n[1] * 0.476, n[2] * 0.476);
+        orient(st, n);
+        g.add(st);
+      }
+      cubeGroup.add(g); cubies.push({ pos: p, obj: g });
+    }
+  }
+  // Animate one move; the caller must call setState afterwards.
+  function animate(m, ms) {
+    return new Promise(function (resolve) {
+      if (!renderer || !ms) { resolve(); return; }
+      var f = (m / 3) | 0, k = m % 3, n = E.NORMALS[f], a = n.findIndex(function (v) { return v !== 0; }), s = n[a];
+      var total = (k === 2 ? s : -s) * (Math.PI / 2) * (k === 1 ? 2 : 1);
+      var pivot = new THREE.Group(); scene.add(pivot);
+      cubies.filter(function (c) { return c.pos[a] === s; }).forEach(function (c) { cubeGroup.remove(c.obj); pivot.add(c.obj); });
+      var axis = ['x', 'y', 'z'][a], t0 = performance.now();
+      (function frame(now) {
+        var t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        pivot.rotation.set(0, 0, 0); pivot.rotation[axis] = total * e;
+        if (t < 1) requestAnimationFrame(frame); else { scene.remove(pivot); resolve(); }
+      })(t0);
+    });
+  }
+  function zoom(factor) {
+    if (!camera) return;
+    var v = camera.position.clone().multiplyScalar(factor), d = v.length();
+    if (d < 5 || d > 13) return;
+    camera.position.copy(v); controls.update();
+  }
+  return {
+    mount: function (el) {
+      if (!init()) { el.innerHTML = '<div class="empty">The 3D view could not start in this browser. The net view on this page still works.</div>'; host = null; return false; }
+      host = el; el.innerHTML = ''; el.appendChild(renderer.domElement); resize(); return true;
+    },
+    setState: setState, animate: animate, reset: resetCamera, zoom: zoom,
+    ready: function () { return !!renderer; }
+  };
+})();
+function viewerHTML(id, label) {
+  return '<div class="view3d" id="' + id + '" role="img" aria-label="' + esc(label) + '">' +
+    '<div class="tools"><button class="btn sm" type="button" data-zoom="1.12" aria-label="Zoom out">−</button>' +
+    '<button class="btn sm" type="button" data-zoom="0.9" aria-label="Zoom in">+</button>' +
+    '<button class="btn sm" type="button" data-reset="1">Reset view</button></div></div>';
+}
+function mountViewer(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  Viewer.mount(el);
+  Viewer.setState(cubeNow());
+}
+function cubeNow() { return cube; }
+
+/* ---------- 2D net ---------- */
+var NET_POS = { 0: [1, 0], 4: [0, 1], 2: [1, 1], 1: [2, 1], 5: [3, 1], 3: [1, 2] };
+function netHTML(colors, editable) {
+  var html = '<div class="net" role="group" aria-label="Cube net">';
+  [0, 4, 2, 1, 5, 3].forEach(function (f) {
+    html += '<div class="face" style="grid-column:' + (NET_POS[f][0] + 1) + ';grid-row:' + (NET_POS[f][1] + 1) + '">';
+    for (var i = 0; i < 9; i++) {
+      var idx = f * 9 + i, c = colors[idx], center = i === 4;
+      var where = center ? 'centre' : 'row ' + ((i / 3 | 0) + 1) + ' column ' + ((i % 3) + 1);
+      html += '<button type="button" class="sticker' + (center ? ' center' : '') + '" data-i="' + idx + '"' +
+        ' style="background:' + COLORS[c] + '" aria-label="' + FACE_NAMES[f] + ' face, ' + where + ': ' + COLOR_NAMES[c] + '"' +
+        (editable && !center ? '' : ' disabled') + '></button>';
+    }
+    html += '</div>';
+  });
+  return html + '</div>';
+}
+
+/* ---------- views ---------- */
+var main, current = '', solveRun = null, solveError = '', paintColor = 0, activeFace = 0;
+var sim = { history: [], redo: [], timer: { running: false, t0: 0, elapsed: 0, id: 0 }, scramble: '', queue: Promise.resolve() };
+var scanCaptures = [], camStream = null, scanResult = null;
+
+function stats() {
+  var ok = times.filter(function (t) { return t && t.ms > 0; });
+  var best = ok.length ? Math.min.apply(null, ok.map(function (t) { return t.ms; })) : 0;
+  var last5 = ok.slice(0, 5), avg5 = last5.length === 5 ? (last5.reduce(function (a, t) { return a + t.ms; }, 0) / 5) : 0;
+  return { best: best, avg5: avg5, total: ok.length };
+}
+
+function viewHome() {
+  var v = E.analyze(cube), s = stats();
+  var recent = times.slice(0, 5).map(function (t) {
+    return '<tr><td>' + fmtTime(t.ms) + '</td><td class="num">' + t.moves + ' moves</td><td class="num muted">' + new Date(t.at).toLocaleDateString() + '</td></tr>';
+  }).join('');
+  main.innerHTML =
+    '<h1>JAHIN CUBE</h1><p class="lede">Ultimate Rubik\'s Cube Solver &amp; 3D Simulator</p>' +
+    '<div class="grid2">' +
+      '<section class="card"><h2>Current cube</h2>' + viewerHTML('view-home', 'Current cube preview') +
+        '<p class="muted" style="margin:10px 0 0;font-size:13px">' + (v.ok ? 'This cube is valid and ready to solve.' : esc(v.message)) + '</p></section>' +
+      '<section class="card stack"><h2>Start</h2>' +
+        '<div class="grid2">' +
+          '<a class="btn primary" href="#solve" style="text-align:center;text-decoration:none">Solve current cube</a>' +
+          '<a class="btn" href="#scan" style="text-align:center;text-decoration:none">Scan cube</a>' +
+          '<a class="btn" href="#input" style="text-align:center;text-decoration:none">Manual input</a>' +
+          '<a class="btn" href="#sim" style="text-align:center;text-decoration:none">Virtual play</a>' +
+        '</div>' +
+        '<a class="muted" href="#learn" style="font-size:13px">Open the learning center</a>' +
+        '<div class="grid3" style="margin-top:8px">' +
+          '<div class="stat"><div class="v">' + (s.best ? fmtTime(s.best) : '–') + '</div><div class="k">Best time</div></div>' +
+          '<div class="stat"><div class="v">' + (s.avg5 ? fmtTime(s.avg5) : '–') + '</div><div class="k">Average of 5</div></div>' +
+          '<div class="stat"><div class="v">' + s.total + '</div><div class="k">Total solves</div></div>' +
+        '</div>' +
+      '</section>' +
+    '</div>' +
+    '<section class="card" style="margin-top:16px"><h2>Recent solves</h2>' +
+      (recent ? '<table><tbody>' + recent + '</tbody></table>' : '<p class="muted" style="margin:0">No timed solves yet. Start a timer in the 3D simulator.</p>') +
+    '</section>';
+  mountViewer('view-home');
+}
+
+function viewSolve() {
+  var v = E.analyze(cube);
+  var html = '<h1>Solve cube</h1><p class="lede">The solver checks the cube first, then finds a solution and verifies it against your original cube before showing it.</p>';
+  html += '<div class="split"><section class="card">' + viewerHTML('view-solve', 'Cube to solve') + '</section><section class="card">';
+  if (!v.ok) {
+    html += '<div class="status bad"><span class="dot"></span><div>' + esc(v.message) + '</div></div>' +
+      '<a class="btn" href="#input">Fix in manual input</a>';
+  } else {
+    html += '<div class="status ok"><span class="dot"></span><div>The cube is valid. Press solve to find a verified solution.</div></div>' +
+      '<button class="btn primary" type="button" id="solve-go">Solve cube</button>';
+  }
+  if (solveError) html += '<div class="status bad" style="margin-top:14px"><span class="dot"></span><div>' + esc(solveError) + '</div></div>';
+  if (solveRun) {
+    var n = solveRun.moves.length, i = solveRun.index;
+    html += '<div style="margin-top:18px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Solution</h2><span class="muted mono">' + n + ' moves · ' + solveRun.ms + ' ms</span></div>' +
+      '<p class="muted" style="font-size:13px;margin:4px 0 0">Verified against the original cube.</p>' +
+      '<div class="seq" id="seq">' + solveRun.names.map(function (nm, k) {
+        return '<button type="button" class="chip' + (k < i ? ' done' : '') + '" data-step="' + k + '" aria-current="' + (k === i) + '">' + nm + '</button>';
+      }).join('') + '</div>' +
+      '<p class="mono" id="step-label" style="margin:12px 0 10px">Step ' + i + ' of ' + n + (i === n ? ' — solved' : '') + '</p>' +
+      '<div class="row">' +
+        '<button class="btn sm" type="button" data-nav="first">First</button>' +
+        '<button class="btn sm" type="button" data-nav="prev">Previous</button>' +
+        '<button class="btn sm primary" type="button" data-nav="play" id="play-btn">' + (solveRun.playing ? 'Pause' : 'Play') + '</button>' +
+        '<button class="btn sm" type="button" data-nav="next">Next</button>' +
+        '<button class="btn sm" type="button" data-nav="last">Last</button>' +
+      '</div>' +
+      '<div class="row" style="margin-top:12px">' +
+        '<button class="btn sm" type="button" id="apply-all">Apply solution to cube</button>' +
+        '<button class="btn sm quiet" type="button" id="copy-sol">Copy notation</button>' +
+      '</div></div>';
+  }
+  html += '</section></div>';
+  main.innerHTML = html;
+  mountViewer('view-solve');
+  if (solveRun) Viewer.setState(solveRun.states[solveRun.index]);
+  var go = $('#solve-go');
+  if (go) go.onclick = runSolve;
+  var nav = main.querySelectorAll('[data-nav]');
+  nav.forEach(function (b) { b.onclick = function () { navRun(b.dataset.nav); }; });
+  main.querySelectorAll('[data-step]').forEach(function (b) { b.onclick = function () { gotoStep(+b.dataset.step); }; });
+  if ($('#apply-all')) $('#apply-all').onclick = function () {
+    if (!solveRun) return;
+    stopPlay(); var fin = solveRun.states[solveRun.moves.length];
+    setCube(fin); solveRun.index = solveRun.moves.length; Viewer.setState(fin); toast('Solution applied. The cube is solved.'); render();
+  };
+  if ($('#copy-sol')) $('#copy-sol').onclick = function () {
+    var text = solveRun.names.join(' ');
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Notation copied.'); }, function () { toast('Copy is not available here.'); });
+    else toast('Copy is not available here.');
+  };
+}
+function runSolve() {
+  var btn = $('#solve-go'); if (btn) { btn.disabled = true; btn.textContent = 'Solving…'; }
+  solveError = '';
+  setTimeout(function () {
+    var r = E.solve(cube);
+    if (r.ok) {
+      var states = [cube.slice()], c = cube;
+      r.moves.forEach(function (m) { c = E.applyMove(c, m); states.push(c); });
+      solveRun = { moves: r.moves, names: r.names, ms: r.ms, states: states, index: 0, playing: false };
+      solutions.unshift({ at: new Date().toISOString(), moves: r.names.length, notation: r.names.join(' ') });
+      solutions = solutions.slice(0, 100); store.set('solutions', solutions);
+    } else { solveRun = null; solveError = r.error; }
+    render();
+  }, 30);
+}
+function gotoStep(k) {
+  if (!solveRun) return;
+  stopPlay(); solveRun.index = Math.max(0, Math.min(solveRun.moves.length, k));
+  Viewer.setState(solveRun.states[solveRun.index]); render();
+}
+function navRun(what) {
+  if (!solveRun) return;
+  var n = solveRun.moves.length;
+  if (what === 'play') { if (solveRun.playing) stopPlay(); else playRun(); return; }
+  stopPlay();
+  var k = solveRun.index;
+  if (what === 'first') k = 0; else if (what === 'last') k = n;
+  else if (what === 'prev') k = Math.max(0, k - 1); else if (what === 'next') k = Math.min(n, k + 1);
+  gotoStep(k);
+}
+function stopPlay() { if (solveRun) solveRun.playing = false; }
+function playRun() {
+  var run = solveRun; if (!run) return;
+  if (run.index >= run.moves.length) run.index = 0;
+  run.playing = true;
+  var btn = $('#play-btn'); if (btn) btn.textContent = 'Pause';
+  (async function () {
+    while (run.playing && run.index < run.moves.length) {
+      await Viewer.animate(run.moves[run.index], reduceMotion() ? 0 : 420);
+      run.index++;
+      if (solveRun === run && current === 'solve') Viewer.setState(run.states[run.index]);
+      if (solveRun === run) {
+        var lab = $('#step-label'); if (lab) lab.textContent = 'Step ' + run.index + ' of ' + run.moves.length + (run.index === run.moves.length ? ' — solved' : '');
+        var chips = main.querySelectorAll('[data-step]');
+        chips.forEach(function (c, j) { c.setAttribute('aria-current', String(j === run.index)); c.classList.toggle('done', j < run.index); });
+      }
+    }
+    run.playing = false;
+    if (solveRun === run) render();
+  })();
+}
+
+/* Manual input */
+function viewInput() {
+  var v = E.analyze(cube);
+  var counts = [0, 0, 0, 0, 0, 0];
+  cube.forEach(function (c) { counts[c]++; });
+  var countHTML = counts.map(function (n, i) {
+    var off = n !== 9;
+    return '<div class="count' + (off ? ' off' : '') + '"><span>' + COLOR_NAMES[i] + '</span><span class="bar"><b style="width:' + Math.min(100, n / 9 * 100) + '%"></b></span><span class="num">' + n + '</span></div>';
+  }).join('');
+  main.innerHTML =
+    '<h1>Manual input</h1><p class="lede">Choose a colour, then tap or click stickers to paint them. Centre stickers are fixed to their face, so they cannot be changed.</p>' +
+    '<div class="split"><section class="card">' +
+      '<div class="palette" role="group" aria-label="Colour palette">' + COLORS.map(function (c, i) {
+        return '<button type="button" class="swatch" data-c="' + i + '" aria-pressed="' + (i === paintColor) + '"><i style="background:' + c + '"></i>' + COLOR_NAMES[i] + '</button>';
+      }).join('') + '</div>' +
+      '<div id="net-wrap">' + netHTML(cube, true) + '</div>' +
+      '<div class="row">' +
+        '<button class="btn sm" type="button" data-act="undo"' + (undoStack.length ? '' : ' disabled') + '>Undo</button>' +
+        '<button class="btn sm" type="button" data-act="redo"' + (redoStack.length ? '' : ' disabled') + '>Redo</button>' +
+        '<button class="btn sm" type="button" data-act="resetface">Reset ' + FACE_NAMES[activeFace].toLowerCase() + ' face</button>' +
+        '<button class="btn sm" type="button" data-act="reset">Reset cube</button>' +
+        '<button class="btn sm" type="button" data-act="scramble">Random scramble</button>' +
+      '</div>' +
+    '</section><aside class="stack">' +
+      '<section class="card"><h2>Colour check</h2>' + countHTML +
+        '<div class="status ' + (v.ok ? 'ok' : 'bad') + '" style="margin:12px 0 0"><span class="dot"></span><div>' + (v.ok ? 'This cube is valid.' : esc(v.message)) + '</div></div>' +
+      '</section>' +
+      '<section class="card"><p class="muted" style="margin:0 0 12px;font-size:13px">Colours follow the standard scheme: white opposite yellow, red opposite orange, green opposite blue. The six face colours cannot be replaced by a custom colour, because the solver depends on them.</p>' +
+        '<a class="btn primary' + (v.ok ? '' : ' disabled') + '" href="#solve" style="display:inline-block;text-decoration:none;' + (v.ok ? '' : 'pointer-events:none;opacity:.42') + '">Solve this cube</a>' +
+      '</section>' +
+    '</aside></div>';
+  main.querySelectorAll('.swatch').forEach(function (b) { b.onclick = function () { paintColor = +b.dataset.c; render(); }; });
+  $('#net-wrap').addEventListener('click', function (e) {
+    var b = e.target.closest('.sticker'); if (!b || b.disabled) return;
+    var idx = +b.dataset.i, c = cube.slice();
+    c[idx] = paintColor; activeFace = (idx / 9) | 0;
+    setCube(c); render();
+  });
+  main.querySelectorAll('[data-act]').forEach(function (b) {
+    b.onclick = function () {
+      var a = b.dataset.act;
+      if (a === 'undo') undoEdit();
+      else if (a === 'redo') redoEdit();
+      else if (a === 'reset') { setCube(E.solvedColors()); render(); toast('Cube reset to solved colours.'); }
+      else if (a === 'resetface') { var c = cube.slice(); for (var i = 0; i < 9; i++) c[activeFace * 9 + i] = activeFace; setCube(c); render(); }
+      else if (a === 'scramble') { setCube(E.applySeq(E.solvedColors(), E.randomScramble(25))); render(); toast('Random scramble loaded.'); }
+    };
+  });
+}
+
+/* 3D simulator */
+function fmtMoves(ms) { return E.seqNames(ms).join(' '); }
+function viewSim() {
+  var faceBtns = FACE_LETTERS.map(function (L, f) {
+    return '<div class="stack" style="gap:6px"><div class="muted" style="font-size:12px;text-align:center">' + FACE_NAMES[f] + ' (' + L + ')</div>' +
+      '<div class="moves" style="grid-template-columns:1fr 1fr 1fr">' +
+      '<button class="btn sm" type="button" data-m="' + (f * 3) + '" title="' + L + '">' + L + '</button>' +
+      '<button class="btn sm" type="button" data-m="' + (f * 3 + 1) + '" title="' + L + '2">' + L + '2</button>' +
+      '<button class="btn sm" type="button" data-m="' + (f * 3 + 2) + '" title="' + L + '′">' + L + '′</button></div></div>';
+  }).join('');
+  var v = E.analyze(cube), ok = v.ok && E.isSolvedColors(cube);
+  main.innerHTML =
+    '<h1>3D simulator</h1><p class="lede">Drag to orbit, scroll or pinch to zoom. Use the moves, or the keyboard: letter for clockwise, Shift for counter-clockwise, Alt for a half turn.</p>' +
+    '<div class="split"><section class="card">' + viewerHTML('view-sim', '3D cube simulator') +
+      '<div class="seq" id="sim-seq" aria-label="Move history">' + (sim.history.length ? '' : '<span class="muted" style="font-size:13px">No moves yet.</span>') + '</div>' +
+      '<div class="row" style="margin-top:10px;justify-content:space-between"><span class="muted mono" id="sim-count">' + sim.history.length + ' moves</span>' +
+        '<span class="row"><button class="btn sm" type="button" id="sim-undo"' + (sim.history.length ? '' : ' disabled') + '>Undo</button>' +
+        '<button class="btn sm" type="button" id="sim-redo"' + (sim.redo.length ? '' : ' disabled') + '>Redo</button></span></div>' +
+    '</section><aside class="stack">' +
+      '<section class="card"><div class="timer" id="timer" aria-live="off">' + fmtTime(simElapsed()) + '</div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn primary sm" type="button" id="scramble-start">Scramble and start timer</button>' +
+        '<button class="btn sm" type="button" id="timer-reset">Reset timer</button></div>' +
+        '<p class="muted" style="font-size:13px;margin:12px 0 0">' + (sim.scramble ? 'Scramble: <span class="mono">' + esc(sim.scramble) + '</span>' : 'The timer stops when the cube is solved.') + '</p>' +
+      '</section>' +
+      '<section class="card"><h2>Moves</h2><div class="stack" style="gap:10px">' + faceBtns + '</div></section>' +
+      '<section class="card"><h2>Custom scramble</h2><label class="field" for="custom-scramble">Enter moves in standard notation, separated by spaces</label>' +
+        '<div class="row" style="margin-top:8px"><input type="text" id="custom-scramble" placeholder="R U R\' U\' F2 D L\'" class="mono" style="flex:1;min-width:160px"><button class="btn sm" type="button" id="custom-apply">Apply</button></div>' +
+        '<p id="custom-err" class="muted" style="font-size:13px;margin:8px 0 0;color:var(--err)" role="alert"></p>' +
+      '</section>' +
+      '<section class="card"><div class="status ' + (ok ? 'ok' : '') + '" style="margin:0"><span class="dot"></span><div>' + (ok ? 'Solved.' : 'Not solved yet.') + '</div></div></section>' +
+    '</aside></div>';
+  mountViewer('view-sim');
+  main.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { simMove(+b.dataset.m); }; });
+  $('#sim-undo').onclick = simUndo;
+  $('#sim-redo').onclick = simRedo;
+  $('#scramble-start').onclick = function () {
+    var seq = E.randomScramble(25);
+    sim.scramble = fmtMoves(seq); sim.history = []; sim.redo = [];
+    setCube(E.applySeq(cube, seq), true); sim.timer.elapsed = 0; timerStart(); Viewer.setState(cube); render();
+  };
+  $('#timer-reset').onclick = function () { timerStop(); sim.timer.elapsed = 0; updateTimer(); };
+  $('#custom-apply').onclick = function () {
+    var raw = $('#custom-scramble').value, r = E.parseSeq(raw), err = $('#custom-err');
+    if (!r.ok) { err.textContent = 'Unknown move: ' + r.token; return; }
+    if (!r.moves.length) { err.textContent = 'Enter at least one move.'; return; }
+    err.textContent = '';
+    sim.scramble = E.seqNames(r.moves).join(' '); sim.history = []; sim.redo = [];
+    setCube(E.applySeq(cube, r.moves), true); Viewer.setState(cube); render();
+  };
+  updateTimer();
+}
+function simElapsed() { var t = sim.timer; return t.running ? performance.now() - t.t0 : t.elapsed; }
+function timerStart() {
+  sim.timer.running = true; sim.timer.t0 = performance.now() - sim.timer.elapsed;
+  if (!sim.timer.id) sim.timer.id = setInterval(updateTimer, 50);
+}
+function timerStop() {
+  if (sim.timer.running) { sim.timer.elapsed = performance.now() - sim.timer.t0; sim.timer.running = false; }
+}
+function updateTimer() {
+  var el = $('#timer'); if (el) el.textContent = fmtTime(simElapsed());
+  if (!sim.timer.running && sim.timer.id) { clearInterval(sim.timer.id); sim.timer.id = 0; }
+}
+function queueRaw(m, record) {
+  sim.queue = sim.queue.then(function () {
+    return Viewer.animate(m, reduceMotion() ? 0 : 200).then(function () {
+      setCube(E.applyMove(cube, m), true);
+      if (record) { sim.history.push(m); sim.redo.length = 0; }
+      if (current === 'sim') Viewer.setState(cube);
+      if (sim.timer.running && E.isSolvedColors(cube) && sim.history.length) finishTimer();
+      if (current === 'sim') refreshSimPanel();
+    });
+  });
+}
+function simMove(m) { queueRaw(m, true); }
+function inverseOf(m) { return m % 3 === 0 ? m + 2 : m % 3 === 2 ? m - 2 : m; }
+function simUndo() { if (!sim.history.length) return; var m = sim.history.pop(); sim.redo.push(m); queueRaw(inverseOf(m), false); }
+function simRedo() { if (!sim.redo.length) return; var m = sim.redo.pop(); sim.history.push(m); queueRaw(m, false); }
+function finishTimer() {
+  timerStop();
+  var ms = Math.round(sim.timer.elapsed);
+  times.unshift({ ms: ms, moves: sim.history.length, at: new Date().toISOString() });
+  times = times.slice(0, 200); store.set('times', times);
+  toast('Solved in ' + fmtTime(ms) + '.');
+}
+function refreshSimPanel() {
+  var seq = $('#sim-seq'); if (!seq) return;
+  seq.innerHTML = sim.history.length ? sim.history.map(function (m) { return '<span class="chip">' + E.MOVE_NAMES[m] + '</span>'; }).join('') : '<span class="muted" style="font-size:13px">No moves yet.</span>';
+  $('#sim-count').textContent = sim.history.length + ' moves';
+  $('#sim-undo').disabled = !sim.history.length;
+  $('#sim-redo').disabled = !sim.redo.length;
+  var ok = E.isSolvedColors(cube);
+  updateTimer();
+}
+
+/* Learn */
+function viewLearn() {
+  main.innerHTML =
+    '<h1>Learning center</h1><p class="lede">Read the stages below, then practise them in the 3D simulator. Each stage is explained in order, so you can focus on one at a time.</p>' +
+    '<div class="grid2">' +
+      '<section class="card"><h2>Cross</h2><p class="muted" style="margin:0">Build a plus shape on one face, usually the bottom, with the four edge pieces matching their centres. Every later stage depends on it.</p></section>' +
+      '<section class="card"><h2>First two layers (F2L)</h2><p class="muted" style="margin:0">Insert each corner and its matching edge together into the first two layers, one pair at a time. Pairing them keeps the cube under control.</p></section>' +
+      '<section class="card"><h2>Orient last layer (OLL)</h2><p class="muted" style="margin:0">Make every top-layer sticker the same colour, without moving the pieces into the right place yet. There are 57 cases, each solved with its own algorithm.</p></section>' +
+      '<section class="card"><h2>Permute last layer (PLL)</h2><p class="muted" style="margin:0">Move the top-layer pieces into their correct positions while keeping their orientation. There are 21 cases. Once solved, the cube is complete.</p></section>' +
+    '</div>' +
+    '<section class="card" style="margin-top:16px"><h2>How the two-phase solver works</h2>' +
+      '<p class="muted" style="margin:0 0 10px">JAHIN CUBE\'s solver uses the two-phase method. It is a different approach from CFOP, so its solutions are not written in CFOP stages.</p>' +
+      '<p class="muted" style="margin:0 0 10px"><strong style="color:var(--text)">Phase 1</strong> moves the cube into a restricted group in which corners and edges are oriented correctly and the four middle-layer edges sit in the middle layer.</p>' +
+      '<p class="muted" style="margin:0"><strong style="color:var(--text)">Phase 2</strong> uses only the moves U, D, R2, L2, F2 and B2 to finish the permutation. Both phases are searched with pruning tables, and the joined solution is checked against your original cube before it is shown.</p>' +
+    '</section>';
+}
+
+/* Algorithms */
+function viewAlgorithms() {
+  main.innerHTML =
+    '<h1>Algorithm library</h1><p class="lede">Standard algorithms for practice. Copy an algorithm, or apply it to the cube you are working on.</p>' +
+    '<section class="card">' + ALGS.map(function (a, i) {
+      return '<div class="toggle" style="align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 280px"><div style="font-weight:600">' + esc(a.name) + '</div>' +
+        '<div class="mono" style="margin:4px 0">' + esc(a.alg) + '</div><div class="muted" style="font-size:13px">' + esc(a.use) + '</div></div>' +
+        '<div class="row"><button class="btn sm" type="button" data-copy="' + i + '">Copy</button><button class="btn sm" type="button" data-apply="' + i + '">Apply to cube</button></div></div>';
+    }).join('') + '</section>';
+  main.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      var a = ALGS[+b.dataset.copy].alg;
+      if (navigator.clipboard) navigator.clipboard.writeText(a).then(function () { toast('Algorithm copied.'); }, function () { toast('Copy is not available here.'); });
+      else toast('Copy is not available here.');
+    };
+  });
+  main.querySelectorAll('[data-apply]').forEach(function (b) {
+    b.onclick = function () {
+      var r = E.parseSeq(ALGS[+b.dataset.apply].alg);
+      if (r.ok) { setCube(E.applySeq(cube, r.moves)); toast('Algorithm applied to the cube.'); }
+    };
+  });
+}
+
+/* History */
+function viewHistory() {
+  var s = stats();
+  var tRows = times.slice(0, 50).map(function (t) {
+    return '<tr><td>' + new Date(t.at).toLocaleString() + '</td><td class="num">' + fmtTime(t.ms) + '</td><td class="num">' + t.moves + '</td></tr>';
+  }).join('');
+  var sRows = solutions.slice(0, 20).map(function (x) {
+    return '<tr><td>' + new Date(x.at).toLocaleString() + '</td><td class="num">' + x.moves + '</td><td class="mono" style="font-size:12px;word-break:break-word">' + esc(x.notation) + '</td></tr>';
+  }).join('');
+  main.innerHTML =
+    '<h1>History</h1><p class="lede">Timed solves and solver runs are kept in this browser only.</p>' +
+    '<div class="grid3" style="margin-bottom:16px">' +
+      '<section class="card stat"><div class="v">' + (s.best ? fmtTime(s.best) : '–') + '</div><div class="k">Personal best</div></section>' +
+      '<section class="card stat"><div class="v">' + (s.avg5 ? fmtTime(s.avg5) : '–') + '</div><div class="k">Average of last 5</div></section>' +
+      '<section class="card stat"><div class="v">' + s.total + '</div><div class="k">Total timed solves</div></section>' +
+    '</div>' +
+    '<section class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Timed solves</h2>' +
+      '<button class="btn sm quiet" type="button" id="clear-times"' + (times.length ? '' : ' disabled') + '>Clear timed solves</button></div>' +
+      (tRows ? '<table><thead><tr><th>Date</th><th class="num">Time</th><th class="num">Moves</th></tr></thead><tbody>' + tRows + '</tbody></table>' : '<p class="muted" style="margin:0">No timed solves yet.</p>') +
+    '</section>' +
+    '<section class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Solver runs</h2>' +
+      '<button class="btn sm quiet" type="button" id="clear-sol"' + (solutions.length ? '' : ' disabled') + '>Clear solver runs</button></div>' +
+      (sRows ? '<table><thead><tr><th>Date</th><th class="num">Moves</th><th>Solution</th></tr></thead><tbody>' + sRows + '</tbody></table>' : '<p class="muted" style="margin:0">No solver runs yet.</p>') +
+    '</section>';
+  $('#clear-times').onclick = function () { times = []; store.set('times', times); render(); };
+  $('#clear-sol').onclick = function () { solutions = []; store.set('solutions', solutions); render(); };
+}
+
+/* Settings */
+function viewSettings() {
+  var theme = settings.theme;
+  main.innerHTML =
+    '<h1>Settings</h1><p class="lede">Appearance and behaviour. Settings are saved in this browser.</p>' +
+    '<div class="grid2">' +
+      '<section class="card"><h2>Appearance</h2>' +
+        '<div class="toggle"><label for="set-theme">Theme</label><select id="set-theme" style="width:auto">' +
+          '<option value="system"' + (theme === 'system' ? ' selected' : '') + '>System</option>' +
+          '<option value="light"' + (theme === 'light' ? ' selected' : '') + '>Light</option>' +
+          '<option value="dark"' + (theme === 'dark' ? ' selected' : '') + '>Dark</option></select></div>' +
+        '<div class="toggle"><label for="set-accent">Accent colour</label><input type="color" id="set-accent" value="' + (settings.accent || (document.documentElement.dataset.theme === 'dark' ? '#5b8cff' : '#3f6fe0')) + '"></div>' +
+        '<div class="toggle"><label for="set-bg">Background colour</label><input type="color" id="set-bg" value="' + (settings.background || (document.documentElement.dataset.theme === 'dark' ? '#0b1020' : '#f4f5f7')) + '"></div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn sm" type="button" id="set-reset">Reset appearance</button></div>' +
+        '<p class="muted" style="font-size:13px;margin:10px 0 0">The six cube sticker colours do not change with the theme, so the cube always reads correctly.</p>' +
+      '</section>' +
+      '<section class="card"><h2>Behaviour</h2>' +
+        '<div class="toggle"><label for="set-motion">Reduce motion</label><input type="checkbox" id="set-motion"' + (settings.reduceMotion ? ' checked' : '') + '></div>' +
+        '<h2 style="margin-top:18px">Keyboard shortcuts</h2>' +
+        '<p class="muted" style="font-size:13px;margin:0 0 8px">In the 3D simulator: <span class="kbd">U</span> <span class="kbd">R</span> <span class="kbd">F</span> <span class="kbd">D</span> <span class="kbd">L</span> <span class="kbd">B</span> turn clockwise, <span class="kbd">Shift</span> counter-clockwise, <span class="kbd">Alt</span> half turn. <span class="kbd">Ctrl+Z</span> undoes the last edit.</p>' +
+      '</section>' +
+    '</div>' +
+    '<section class="card" style="margin-top:16px"><h2>Data</h2><p class="muted" style="font-size:13px;margin:0 0 10px">Your cube, timed solves and solver runs are stored only in this browser. Nothing is sent to a server.</p>' +
+      '<button class="btn sm" type="button" id="set-clear">Clear all saved data</button></section>';
+  $('#set-theme').onchange = function (e) { settings.theme = e.target.value; saveSettings(); };
+  $('#set-accent').oninput = function (e) { settings.accent = e.target.value; saveSettings(); };
+  $('#set-bg').oninput = function (e) { settings.background = e.target.value; saveSettings(); };
+  $('#set-reset').onclick = function () { settings.accent = ''; settings.background = ''; saveSettings(); render(); toast('Appearance reset.'); };
+  $('#set-motion').onchange = function (e) { settings.reduceMotion = e.target.checked; saveSettings(); };
+  $('#set-clear').onclick = function () {
+    ['cube', 'times', 'solutions'].forEach(function (k) { try { localStorage.removeItem('jahin.' + k); } catch (e) {} });
+    cube = E.solvedColors(); times = []; solutions = []; undoStack.length = 0; redoStack.length = 0;
+    render(); toast('Saved data cleared.');
+  };
+}
+
+/* About */
+function viewAbout() {
+  main.innerHTML =
+    '<h1>About JAHIN CUBE</h1><p class="lede">Ultimate Rubik\'s Cube Solver &amp; 3D Simulator</p>' +
+    '<section class="card" style="max-width:720px"><div class="stack" style="gap:14px">' +
+      '<div><div class="muted" style="font-size:12px">Application</div><div style="font-weight:600">JAHIN CUBE</div></div>' +
+      '<div><div class="muted" style="font-size:12px">Designed &amp; developed by</div><div style="font-weight:600">EKRAMUL KABIR JAHIN</div></div>' +
+      '<div><div class="muted" style="font-size:12px">Organization</div><div>JAHIN ARTS STUDIO &amp; IT CENTRE</div></div>' +
+      '<div><div class="muted" style="font-size:12px">Copyright</div><div>© 2026 JAHIN ARTS STUDIO &amp; IT CENTRE. All Rights Reserved.</div></div>' +
+      '<div><div class="muted" style="font-size:12px">Third-party software</div><div style="font-size:13px">Three.js (MIT licence) for 3D rendering, and its OrbitControls. The solver is an independent implementation of the two-phase method by Herbert Kociemba. It does not reuse his source code.</div></div>' +
+    '</div></section>';
+}
+
+/* Camera scan */
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, h = 0;
+  if (d > 0) {
+    if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return { h: h, s: max === 0 ? 0 : d / max, v: max };
+}
+var HUE_CENTRES = [[1, 6], [4, 30], [3, 58], [2, 128], [5, 222]];   // red, orange, yellow, green, blue
+function classify(r, g, b) {
+  var hsv = rgb2hsv(r, g, b);
+  if (hsv.v < 0.2) return { c: -1, conf: 0 };
+  if (hsv.s < 0.2 && hsv.v > 0.45) return { c: 0, conf: Math.min(1, (0.2 - hsv.s) / 0.1 + 0.5) };
+  var best = null, second = null;
+  HUE_CENTRES.forEach(function (hc) {
+    var d = Math.abs(hsv.h - hc[1]); d = Math.min(d, 360 - d);
+    if (!best || d < best.d) { second = best; best = { c: hc[0], d: d }; }
+    else if (!second || d < second.d) second = { c: hc[0], d: d };
+  });
+  var margin = second ? (second.d - best.d) / 20 : 1;
+  var conf = Math.max(0, Math.min(1, margin)) * Math.max(0, Math.min(1, hsv.s / 0.3));
+  return { c: best.c, conf: conf };
+}
+function sampleSquare(ctx, W, H) {
+  var side = Math.min(W, H) * 0.74, x0 = (W - side) / 2, y0 = (H - side) / 2, cell = side / 3;
+  var out = { colours: [], conf: [] };
+  for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+    var sx = Math.round(x0 + c * cell + cell * 0.3), sy = Math.round(y0 + r * cell + cell * 0.3), sw = Math.max(1, Math.round(cell * 0.4));
+    var d = ctx.getImageData(sx, sy, sw, sw).data, R = 0, G = 0, B = 0, n = 0;
+    for (var i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
+    var k = classify(R / n, G / n, B / n);
+    out.colours.push(k.c < 0 ? 0 : k.c); out.conf.push(k.c < 0 ? 0 : k.conf);
+  }
+  return out;
+}
+function addCapture(source, W, H) {
+  var cv = document.createElement('canvas'), scale = Math.min(1, 900 / Math.max(W, H));
+  cv.width = Math.max(1, Math.round(W * scale)); cv.height = Math.max(1, Math.round(H * scale));
+  var ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(source, 0, 0, cv.width, cv.height);
+  var s = sampleSquare(ctx, cv.width, cv.height);
+  if (s.colours[4] === undefined) return;
+  var dup = scanCaptures.some(function (c) { return c.colours[4] === s.colours[4]; });
+  if (dup) { toast('That face is already captured. Remove it first to replace it.'); return; }
+  scanCaptures.push({ colours: s.colours, conf: s.conf });
+  scanResult = null;
+  toast(FACE_NAMES[s.colours[4]] + ' face captured. Check the stickers below.');
+  render();
+}
+function stopCamera() { if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; } }
+async function startCamera() {
+  var video = $('#cam-video');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    video.srcObject = camStream; await video.play();
+    $('#cam-live').hidden = false; $('#cam-start').hidden = true;
+  } catch (e) {
+    stopCamera();
+    toast('The camera is unavailable here. Choose a photo instead.');
+  }
+}
+function captureFrame() {
+  var video = $('#cam-video');
+  if (!camStream || !video.videoWidth) { toast('The camera is not ready yet.'); return; }
+  addCapture(video, video.videoWidth, video.videoHeight);
+}
+function rotGrid(g) { var o = new Array(9); for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) o[r * 3 + c] = g[(2 - c) * 3 + r]; return o; }
+// Works out each face's rotation from the whole cube: only one set of rotations gives a valid cube.
+function resolveScan(faces) {
+  var rotated = faces.map(function (g) { var a = [g]; a.push(rotGrid(a[0])); a.push(rotGrid(a[1])); a.push(rotGrid(a[2])); return a; });
+  var found = [], seen = {};
+  for (var code = 0; code < 4096; code++) {
+    var x = code, colors = new Array(54);
+    for (var f = 0; f < 6; f++) { var rr = x % 4; x = (x - rr) / 4; var g = rotated[f][rr]; for (var i = 0; i < 9; i++) colors[f * 9 + i] = g[i]; }
+    if (E.analyze(colors).ok) { var key = colors.join(''); if (!seen[key]) { seen[key] = 1; found.push(colors); } }
+  }
+  return found;
+}
+function buildFromScan() {
+  var faces = [];
+  for (var f = 0; f < 6; f++) {
+    var cap = scanCaptures.find(function (c) { return c.colours[4] === f; });
+    if (!cap) { toast('Capture all six faces first.'); return; }
+    faces.push(cap.colours.slice());
+  }
+  var lowCount = 0;
+  scanCaptures.forEach(function (c) { c.conf.forEach(function (v) { if (v < 0.5) lowCount++; }); });
+  var found = resolveScan(faces);
+  if (!found.length) { scanResult = { ok: false, text: 'No valid cube matches these six photos. Retake any blurred or shadowed face, or correct the flagged stickers and try again.' }; render(); return; }
+  setCube(found[0]);
+  scanResult = { ok: true, ambiguous: found.length > 1, low: lowCount };
+  render();
+}
+function viewScan() {
+  var have = {};
+  scanCaptures.forEach(function (c) { have[c.colours[4]] = true; });
+  var missing = [0, 1, 2, 3, 4, 5].filter(function (f) { return !have[f]; }).map(function (f) { return FACE_NAMES[f]; });
+  var capHTML = scanCaptures.map(function (cap, idx) {
+    var cells = cap.colours.map(function (c, i) {
+      var lo = cap.conf[i] < 0.5 ? ' lo' : '';
+      return '<button type="button" class="' + lo.trim() + '" data-cap="' + idx + '" data-cell="' + i + '" style="background:' + COLORS[c] + '" aria-label="' + FACE_NAMES[cap.colours[4]] + ' face sticker ' + (i + 1) + ': ' + COLOR_NAMES[c] + '. Tap to change."></button>';
+    }).join('');
+    return '<div class="card" style="padding:14px"><div class="row" style="justify-content:space-between"><div style="font-weight:600">' + FACE_NAMES[cap.colours[4]] + ' face</div>' +
+      '<button class="btn sm quiet" type="button" data-remove="' + idx + '">Remove</button></div><div class="cap" style="grid-template-columns:repeat(3,30px)">' +
+      cells.replace(/width:22px/g, '') + '</div><p class="muted" style="font-size:12px;margin:8px 0 0">Outlined stickers are uncertain. Tap a sticker to correct its colour.</p></div>';
+  }).join('');
+  var result = '';
+  if (scanResult) {
+    if (!scanResult.ok) result = '<div class="status bad"><span class="dot"></span><div>' + esc(scanResult.text) + '</div></div>';
+    else result = '<div class="status ok"><span class="dot"></span><div>Cube read. ' + (scanResult.ambiguous ? 'More than one orientation fits these photos, so the first was used. Please review it. ' : '') +
+      (scanResult.low ? scanResult.low + ' uncertain stickers were read. Check them in manual input. ' : '') + '</div></div>' +
+      '<div class="row"><a class="btn primary" href="#input" style="text-decoration:none">Review in manual input</a><a class="btn" href="#solve" style="text-decoration:none">Solve this cube</a></div>';
+  }
+  main.innerHTML =
+    '<h1>Camera scan</h1><p class="lede">Hold the cube so one face fills the frame with its centre sticker in the middle, then capture it. Capture all six faces in any order. The app works out each face\'s rotation from the whole cube.</p>' +
+    '<div class="split"><section class="stack">' +
+      '<div class="card"><h2>Live camera</h2>' +
+        '<div class="cam"><video id="cam-video" playsinline muted></video><div class="guide" aria-hidden="true">' + '<span></span>'.repeat(9) + '</div></div>' +
+        '<div id="cam-live" class="row" style="margin-top:12px" hidden><button class="btn primary sm" type="button" id="cam-capture">Capture face</button><button class="btn sm" type="button" id="cam-stop">Stop camera</button></div>' +
+        '<div class="row" id="cam-start-row" style="margin-top:12px"><button class="btn sm" type="button" id="cam-start">Start camera</button></div>' +
+        '<p class="muted" style="font-size:13px;margin:10px 0 0">If the camera is not available, use a photo instead.</p>' +
+      '</div>' +
+      '<div class="card"><h2>Photo of a face</h2><label class="btn sm" for="photo-input" style="display:inline-block;cursor:pointer">Choose or take a photo</label>' +
+        '<input type="file" id="photo-input" accept="image/*" capture="environment" hidden>' +
+        '<p class="muted" style="font-size:13px;margin:10px 0 0">Use good light and avoid glare. Keep the face square and centred.</p></div>' +
+    '</section><section class="stack">' +
+      '<div class="card"><h2>Faces captured: ' + scanCaptures.length + ' of 6</h2>' +
+        '<p class="muted" style="margin:0 0 12px;font-size:13px">' + (missing.length ? 'Still needed: ' + missing.join(', ') + '.' : 'All six faces captured.') + '</p>' +
+        '<button class="btn primary" type="button" id="build-scan"' + (scanCaptures.length === 6 ? '' : ' disabled') + '>Build cube from photos</button>' +
+        '<button class="btn sm quiet" type="button" id="clear-scan"' + (scanCaptures.length ? '' : ' disabled') + ' style="margin-left:6px">Clear all</button>' +
+        (result ? '<div style="margin-top:14px">' + result + '</div>' : '') +
+      '</div>' +
+      (capHTML ? '<div class="stack">' + capHTML + '</div>' : '<div class="card empty">No faces captured yet.</div>') +
+    '</section></div>';
+  $('#cam-start').onclick = startCamera;
+  $('#cam-capture').onclick = captureFrame;
+  $('#cam-stop').onclick = function () { stopCamera(); $('#cam-live').hidden = true; $('#cam-start').hidden = false; };
+  $('#photo-input').onchange = function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () { addCapture(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); };
+    img.onerror = function () { toast('That file could not be read as an image.'); URL.revokeObjectURL(url); };
+    img.src = url;
+  };
+  $('#build-scan').onclick = buildFromScan;
+  $('#clear-scan').onclick = function () { scanCaptures = []; scanResult = null; render(); };
+  main.querySelectorAll('[data-remove]').forEach(function (b) { b.onclick = function () { scanCaptures.splice(+b.dataset.remove, 1); scanResult = null; render(); }; });
+  main.querySelectorAll('[data-cell]').forEach(function (b) {
+    b.onclick = function () {
+      var cap = scanCaptures[+b.dataset.cap], i = +b.dataset.cell;
+      cap.colours[i] = (cap.colours[i] + 1) % 6; cap.conf[i] = 1; scanResult = null; render();
+    };
+  });
+}
+
+/* ---------- routing ---------- */
+var VIEWS = { home: viewHome, solve: viewSolve, scan: viewScan, input: viewInput, sim: viewSim, learn: viewLearn, algorithms: viewAlgorithms, history: viewHistory, settings: viewSettings, about: viewAbout };
+function render() {
+  var hash = (location.hash || '#home').slice(1);
+  var route = VIEWS[hash] ? hash : 'home';
+  if (current !== route) { stopCamera(); stopPlay(); }
+  current = route;
+  var nav = $('#nav');
+  nav.querySelectorAll('a').forEach(function (a) { a.setAttribute('aria-current', a.dataset.r === route ? 'page' : 'false'); });
+  main.innerHTML = '';
+  VIEWS[route]();
+  document.title = (route === 'home' ? '' : ROUTES.filter(function (r) { return r[0] === route; })[0][1] + ' · ') + 'JAHIN CUBE';
+}
+function buildNav() {
+  $('#nav').innerHTML = ROUTES.map(function (r) { return '<a href="#' + r[0] + '" data-r="' + r[0] + '">' + r[1] + '</a>'; }).join('');
+}
+
+/* Keyboard */
+document.addEventListener('keydown', function (e) {
+  var typing = e.target.closest && e.target.closest('input,textarea,select');
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) {
+    if (current === 'input') { e.preventDefault(); e.shiftKey ? redoEdit() : undoEdit(); }
+    else if (current === 'sim') { e.preventDefault(); simUndo(); }
+    return;
+  }
+  if (current !== 'sim' || typing || e.ctrlKey || e.metaKey) return;
+  var k = e.key.toUpperCase(), f = FACE_LETTERS.indexOf(k);
+  if (f < 0) return;
+  e.preventDefault();
+  simMove(f * 3 + (e.altKey ? 1 : e.shiftKey ? 2 : 0));
+});
+
+/* Splash */
+function splash() {
+  var s = $('#splash'), seen = false;
+  try { seen = sessionStorage.getItem('jahin.splash') === '1'; } catch (e) {}
+  if (seen || reduceMotion()) { s.remove(); return; }
+  try { sessionStorage.setItem('jahin.splash', '1'); } catch (e) {}
+  var dismiss = function () { s.classList.add('out'); setTimeout(function () { s.remove(); }, 420); };
+  s.addEventListener('click', dismiss);
+  setTimeout(dismiss, 1400);
+}
+
+/* Boot */
+main = $('#main');
+applySettings();
+buildNav();
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);
+window.addEventListener('hashchange', render);
+main.addEventListener('click', function (e) {
+  var z = e.target.closest('[data-zoom],[data-reset]');
+  if (z) { if (z.dataset.zoom) Viewer.zoom(parseFloat(z.dataset.zoom)); else Viewer.reset(); }
+});
+render();
+splash();
+})();
+</script>
+</body>
+</html>
