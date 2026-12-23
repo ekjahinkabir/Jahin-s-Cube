@@ -135,5 +135,5 @@ Original JAHIN CUBE code is © 2026 JAHIN ARTS STUDIO & IT CENTRE. All Rights Re
 
 ## Credits
 
-Designed & Developed by EKRAMUL KABIR JAHIN
+Designed & Developed by EKRAMUL KABIR JAHIN, 
 JAHIN ARTS STUDIO & IT CENTRE
